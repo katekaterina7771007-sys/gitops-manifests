@@ -1,0 +1,85 @@
+---
+- name: Підготовка робочого місця DevOps (Універсальний для Ubuntu та CentOS)
+  hosts: all
+  become: yes
+  tasks:
+
+    # ==========================================
+    # Блок для Ubuntu / Debian
+    # ==========================================
+    - name: Встановлення базових пакетів (Debian/Ubuntu)
+      apt:
+        name:
+          - docker.io
+          - git
+          - curl
+          - apt-transport-https
+          - unzip
+        state: present
+        update_cache: yes
+      when: ansible_os_family == "Debian"
+
+    # ==========================================
+    # Блок для CentOS / RedHat
+    # ==========================================
+    - name: Встановлення утиліт для роботи з репозиторіями (CentOS)
+      yum:
+        name: yum-utils
+        state: present
+      when: ansible_os_family == "RedHat"
+
+    - name: Додавання репозиторію Docker (CentOS)
+      command: yum-config-manager --add-repo https://download.docker.com/linux/centos/docker-ce.repo
+      args:
+        creates: /etc/yum.repos.d/docker-ce.repo
+      when: ansible_os_family == "RedHat"
+
+    - name: Встановлення базових пакетів (CentOS)
+      yum:
+        name:
+          - docker-ce
+          - docker-ce-cli
+          - containerd.io
+          - git
+          - curl
+          - unzip
+        state: present
+      when: ansible_os_family == "RedHat"
+
+    # ==========================================
+    # Спільні завдання для всіх ОС
+    # ==========================================
+    - name: Запуск та ввімкнення Docker в автозавантаження
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Додавання користувача до групи docker
+      user:
+        name: "{{ ansible_user_id }}"
+        groups: docker
+        append: yes
+
+    - name: Встановлення Minikube
+      get_url:
+        url: https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64
+        dest: /usr/local/bin/minikube
+        mode: '0755'
+
+    - name: Встановлення kubectl
+      shell: curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl" && install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+      args:
+        creates: /usr/local/bin/kubectl
+
+    - name: Встановлення Helm
+      shell: curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 && bash get_helm.sh
+      args:
+        creates: /usr/local/bin/helm
+
+    - name: Встановлення Terraform (Універсально через архів)
+      unarchive:
+        src: https://releases.hashicorp.com/terraform/1.9.8/terraform_1.9.8_linux_amd64.zip
+        dest: /usr/local/bin/
+        remote_src: yes
+        mode: '0755'
