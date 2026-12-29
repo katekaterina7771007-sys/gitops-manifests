@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: 'https://github.com/katekaterina7771007-sys/gitops-manifests' # Змініть на свій репозиторій
+    repoURL: 'https://github.com/katekaterina771007-sys/gitops-manifests.git' # Змініть на свій репозиторій
     targetRevision: main
     path: k8s
   destination:
