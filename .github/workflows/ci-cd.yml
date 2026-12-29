@@ -38,7 +38,7 @@ jobs:
           SONAR_HOST_URL: https://sonarcloud.io
         with:
           args: >
-            -Dsonar.organization=kate
+            -Dsonar.organization=katekaterina771007-sys
             -Dsonar.projectKey=katekaterina771007-sys_gitops-manifests
             -Dsonar.token=${{ secrets.SONAR_TOKEN }}
 
